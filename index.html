@@ -978,7 +978,7 @@
           document.querySelectorAll('.dynamic-approved-row').forEach(el => el.remove());
           if (!snapshot.exists()) return;
           const groups = snapshot.val();
-          Object.keys(groups).sort((a,b)=>(groups[b].timestamp||0)-(groups[a].timestamp||0)).forEach(key => {
+          Object.keys(groups).forEach(key => {
             const g = groups[key];
             if (!g || !g.name || !g.link || !g.category) return;
             const section = Array.from(document.querySelectorAll('.category-sec')).find(s =>
@@ -993,7 +993,7 @@
             const name = document.createElement('span'); name.className='group-name'; name.textContent=g.name;
             const actions = document.createElement('div'); actions.className='group-actions';
             const a = document.createElement('a'); a.className='btn-click-join'; a.href=g.link; a.target='_blank'; a.rel='noopener'; a.textContent='Click Join';
-            actions.appendChild(a); row.appendChild(name); row.appendChild(actions); list.prepend(row);
+            actions.appendChild(a); row.appendChild(name); row.appendChild(actions); list.insertBefore(row, list.firstChild);
           });
         });
       })();
