@@ -41,6 +41,7 @@
 
       .btn-delete { background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; }
       .btn-delete:hover { background: #c53030; }
+      .btn-approve { background:#16803d;color:white;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:bold; }
       
       .no-data { text-align: center; color: #718096; padding: 40px; background: white; border-radius: 10px; }
   </style>
@@ -100,6 +101,7 @@
                         <button class="btn-copy" onclick="copyText('name-${key}')">Copy Name</button>
                         <button class="btn-copy" onclick="copyText('link-${key}')">Copy Link</button>
                         <a href="${item.link}" target="_blank" class="btn-check">Check Group</a>
+                        <button class="btn-approve" onclick="approveRequest('${key}')">Approve</button>
                         <button class="btn-delete" onclick="deleteRequest('${key}')">Delete Request</button>
                     </div>
                 `;
@@ -107,7 +109,24 @@
             });
         });
 
-        function copyText(elementId) {
+
+        async function approveRequest(key) {
+            if (!confirm("Approve this group and publish it on the website?")) return;
+            try {
+                const snap = await db.ref('submissions/' + key).once('value');
+                if (!snap.exists()) { alert("Request not found."); return; }
+                const item = snap.val();
+                await db.ref('approvedGroups').push({
+                    name: String(item.name || ''),
+                    category: String(item.category || ''),
+                    link: String(item.link || ''),
+                    timestamp: item.timestamp || Date.now()
+                });
+                await db.ref('submissions/' + key).remove();
+                alert("Approved. It will appear on the website when the page loads.");
+            } catch (err) { alert("Approval failed. Check Firebase Database Rules and try again."); }
+        }
+\n        function copyText(elementId) {
             let text = document.getElementById(elementId).innerText;
             navigator.clipboard.writeText(text).then(() => {
                 alert("Copied to clipboard: " + text);
